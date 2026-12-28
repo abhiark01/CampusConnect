@@ -1,0 +1,121 @@
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  STUDENT
+  ADMIN
+}
+
+enum ItemType {
+  LOST
+  FOUND
+}
+
+enum ItemStatus {
+  OPEN
+  CLAIMED
+  RESOLVED
+}
+
+enum ClaimStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ItemCategory {
+  ELECTRONICS
+  ACCESSORIES
+  BOOKS
+  CLOTHING
+  ID_CARDS
+  KEYS
+  BAGS
+  OTHER
+}
+
+model User {
+  id           String         @id @default(uuid()) @db.Uuid
+  name         String
+  email        String         @unique
+  passwordHash String
+  phone        String?
+  role         UserRole       @default(STUDENT)
+
+  items        Item[]
+  claims       Claim[]
+  notifications Notification[]
+
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@index([role])
+}
+
+model Item {
+  id          String         @id @default(uuid()) @db.Uuid
+  title       String
+  description String         @db.Text
+  type        ItemType
+  category    ItemCategory
+  location    String
+  eventDate   DateTime
+  imageUrl    String?
+  status      ItemStatus     @default(OPEN)
+
+  ownerId     String         @db.Uuid
+  owner       User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  claims      Claim[]
+  notifications Notification[]
+
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@index([type, status])
+  @@index([category])
+  @@index([ownerId])
+  @@index([createdAt])
+}
+
+model Claim {
+  id          String      @id @default(uuid()) @db.Uuid
+  message     String      @db.Text
+  status      ClaimStatus @default(PENDING)
+
+  itemId      String      @db.Uuid
+  item        Item        @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  claimantId  String      @db.Uuid
+  claimant    User        @relation(fields: [claimantId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([itemId, status])
+  @@index([claimantId])
+}
+
+model Notification {
+  id        String   @id @default(uuid()) @db.Uuid
+  message   String
+  isRead    Boolean  @default(false)
+
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  itemId    String?  @db.Uuid
+  item      Item?    @relation(fields: [itemId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+
+  @@index([userId, isRead])
+  @@index([createdAt])
+}
