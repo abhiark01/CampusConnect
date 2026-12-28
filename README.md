@@ -178,13 +178,14 @@ Suggested screenshots:
 
 Embed screenshots here:
 
-```markdown
-![CampusConnect Dashboard](screenshots\dashboard.png)
-![Browse Items](screenshots\browse-items.png)
-![Claims Management](screenshots\claims.png)
-```
+### Dashboard
+![CampusConnect Dashboard](screenshots/dashboard.png)
 
-**Demonstration video:** [Add your demonstration video link here]
+### Browse Items
+![Browse Items](screenshots/browse-items.png)
+
+### Claims Management
+![Claims Management](screenshots/claims.png)
 
 ## Testing and Verification
 
